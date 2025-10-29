@@ -1,0 +1,47 @@
+// App.js (React)
+import React, { useState, useEffect } from 'react';
+
+function Dashboard() {
+  const [vitals, setVitals] = useState({});
+  const [alerts, setAlerts] = useState([]);
+  const [astroResponse, setAstroResponse] = useState("");
+
+  useEffect(() => {
+    // Fetch simulated vitals & alerts from backend
+    fetch('/api/vitals').then(r => r.json()).then(setVitals);
+    fetch('/api/alerts').then(r => r.json()).then(setAlerts);
+  }, []);
+
+  function interactWithAstroDog(message) {
+    fetch('/api/astrodog', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message}),
+    })
+    .then(r => r.json())
+    .then(data => setAstroResponse(data.reply));
+  }
+
+  return (
+    <div>
+      <h1>MAITRI Astronaut Dashboard</h1>
+      <div>
+        <strong>Vitals:</strong>
+        <pre>{JSON.stringify(vitals, null, 2)}</pre>
+      </div>
+      <div>
+        <strong>Alerts:</strong>
+        <ul>{alerts.map(a => <li key={a}>{a}</li>)}</ul>
+      </div>
+      <div>
+        <input type="text" placeholder="Talk to Astro Dog"
+          onKeyDown={e => e.key === 'Enter' && interactWithAstroDog(e.target.value)} />
+        <div>
+          <em>{astroResponse}</em>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Dashboard;
